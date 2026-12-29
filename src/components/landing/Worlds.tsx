@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { playableFeatures, styleSwitcher } from "../../data/site";
+import { handleRovingKeyDown } from "../../lib/a11y";
 import { media } from "../../lib/media";
 import { ForgeMedia } from "./ForgeMedia";
 import { SectionHead } from "./SectionHead";
 
 const ORDER = ["giant", "street", "painter", "battle"];
+const STYLE_TAB_IDS = styleSwitcher.map((style) => `style-tab-${style.id}`);
 
 export function Worlds() {
   const [styleId, setStyleId] = useState(styleSwitcher[0].id);
@@ -60,7 +62,12 @@ export function Worlds() {
         </div>
 
         <div className="styles" data-reveal>
-          <div className="styles__media">
+          <div
+            className="styles__media"
+            id="styles-panel"
+            role="tabpanel"
+            aria-labelledby={`style-tab-${activeStyle.id}`}
+          >
             <img
               key={activeStyle.id}
               src={media(activeStyle.image)}
@@ -85,14 +92,27 @@ export function Worlds() {
               负责把整条街、所有物件与角色都画成同一种语言。
             </p>
             <div className="styles__tabs" role="tablist" aria-label="选择画风">
-              {styleSwitcher.map((style) => (
+              {styleSwitcher.map((style, index) => (
                 <button
                   key={style.id}
                   type="button"
                   role="tab"
+                  id={`style-tab-${style.id}`}
                   aria-selected={style.id === styleId}
+                  aria-controls="styles-panel"
+                  tabIndex={style.id === styleId ? 0 : -1}
                   className={style.id === styleId ? "is-active" : ""}
                   onClick={() => setStyleId(style.id)}
+                  onKeyDown={(event) =>
+                    handleRovingKeyDown(
+                      event,
+                      index,
+                      styleSwitcher.length,
+                      (next) => setStyleId(styleSwitcher[next].id),
+                      STYLE_TAB_IDS,
+                      "both",
+                    )
+                  }
                 >
                   <img
                     src={media(style.image)}

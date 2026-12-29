@@ -1,26 +1,24 @@
 import { Link } from "../../lib/router";
-import { EDITION, SYNCED, allDocs, docGroups, getDoc, totalMinutes } from "../../data/docs";
+import { allDocs, docGroups, getDoc, totalMinutes } from "../../data/docs";
+import { EDITION, REPO_URL, SYNCED } from "../../data/meta";
 import { ForgeMedia } from "../landing/ForgeMedia";
 
-const PATHS: { no: string; title: string; meta: string; text: string; slugs: string[] }[] = [
+const PATHS: { no: string; title: string; text: string; slugs: string[] }[] = [
   {
     no: "A",
     title: "第一次开炉",
-    meta: "3 章 · 约 18 分钟",
     text: "先弄清它替你做完哪四件事，再用四条命令装好，最后按你手上的 AI 选一条最顺的路线。",
     slugs: ["why", "install", "which-ai"],
   },
   {
     no: "B",
     title: "做出第一个动作",
-    meta: "4 章 · 约 31 分钟",
     text: "走一遍母图到整套动作的六步流程，再试文字画关键姿势、真像素收敛与八方向小角色。",
     slugs: ["pipeline", "painted-motion", "pixel-styles", "eight-ways"],
   },
   {
     no: "C",
     title: "做一座能走的世界",
-    meta: "3 章 · 约 24 分钟",
     text: "从平面图与碰撞数据开始，长出一张会动的地图，或一个带真深度、真灯光、能直接玩的单文件游戏。",
     slugs: ["maps", "playable-games", "prompts"],
   },
@@ -89,7 +87,7 @@ export function DocsHome() {
             <i className="corner corner--tr" />
             <i className="corner corner--bl" />
             <i className="corner corner--br" />
-            <span className="dh-plate__stamp">v1.1.3</span>
+            <span className="dh-plate__stamp">{EDITION}</span>
           </div>
           <div className="dh-plate__foot">
             <span>
@@ -118,34 +116,39 @@ export function DocsHome() {
           <h2 id="dh-paths-title">三条路，按你今晚想做的事挑。</h2>
         </div>
         <div className="dh-paths__grid">
-          {PATHS.map((path) => (
-            <article className="dh-path" key={path.no}>
-              <div className="dh-path__top">
-                <span className="dh-path__no">{path.no}</span>
-                <span className="dh-path__meta">{path.meta}</span>
-              </div>
-              <h3>{path.title}</h3>
-              <p>{path.text}</p>
-              <ul>
-                {path.slugs.map((slug) => {
-                  const doc = getDoc(slug);
-                  if (!doc) return null;
-                  return (
-                    <li key={slug}>
-                      <Link to={`/docs/${slug}`}>
-                        <span>{String(doc.order).padStart(2, "0")}</span>
-                        {doc.title}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-              <footer>
-                <span>{minutes(path.slugs)} 分钟</span>
-                <span>{path.slugs.length} 节</span>
-              </footer>
-            </article>
-          ))}
+          {PATHS.map((path) => {
+            const pathMinutes = minutes(path.slugs);
+            return (
+              <article className="dh-path" key={path.no}>
+                <div className="dh-path__top">
+                  <span className="dh-path__no">{path.no}</span>
+                  <span className="dh-path__meta">
+                    {path.slugs.length} 章 · 约 {pathMinutes} 分钟
+                  </span>
+                </div>
+                <h3>{path.title}</h3>
+                <p>{path.text}</p>
+                <ul>
+                  {path.slugs.map((slug) => {
+                    const doc = getDoc(slug);
+                    if (!doc) return null;
+                    return (
+                      <li key={slug}>
+                        <Link to={`/docs/${slug}`}>
+                          <span>{String(doc.order).padStart(2, "0")}</span>
+                          {doc.title}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <footer>
+                  <span>{pathMinutes} 分钟</span>
+                  <span>{path.slugs.length} 节</span>
+                </footer>
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -202,7 +205,7 @@ export function DocsHome() {
           </p>
         </div>
         <div className="dh-end__links">
-          <a href="https://github.com/0x0funky/agent-sprite-forge" target="_blank" rel="noreferrer">
+          <a href={REPO_URL} target="_blank" rel="noreferrer">
             官方项目页
           </a>
           <Link to="/docs/releases">版本记录</Link>

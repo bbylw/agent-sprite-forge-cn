@@ -1,12 +1,33 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { navigate } from "../../lib/router";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { allDocs, docGroups, searchDocs, type DocEntry } from "../../data/docs";
+import { navigate } from "../../lib/router";
 import { CloseIcon, SearchIcon } from "../ui/Icons";
 
 type SearchDialogProps = {
   open: boolean;
-  onClose: () => void;
+  onClose: (restoreFocus?: boolean) => void;
 };
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function highlightTerms(text: string, terms: string[]): ReactNode {
+  if (!terms.length) return text;
+  const sorted = [...new Set(terms.filter(Boolean))].sort((a, b) => b.length - a.length);
+  if (!sorted.length) return text;
+  const pattern = new RegExp(`(${sorted.map(escapeRegExp).join("|")})`, "gi");
+  const lowerSet = new Set(sorted.map((term) => term.toLowerCase()));
+  return text.split(pattern).map((part, index) =>
+    lowerSet.has(part.toLowerCase()) ? (
+      <mark key={index} className="dsearch-mark">
+        {part}
+      </mark>
+    ) : (
+      part
+    ),
+  );
+}
 
 export function SearchDialog({ open, onClose }: SearchDialogProps) {
   const [query, setQuery] = useState("");
@@ -17,7 +38,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
 
   const hits = useMemo(() => {
     if (!query.trim()) return [];
-    return searchDocs(query, 10).map((hit) => ({ doc: hit.doc, snippet: hit.snippet }));
+    return searchDocs(query, 10);
   }, [query]);
 
   const showDefault = !query.trim();
@@ -37,7 +58,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onClose(true);
       }
       if (event.key === "Tab" && panelRef.current) {
         const nodes = panelRef.current.querySelectorAll<HTMLElement>(
@@ -76,7 +97,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
   if (!open) return null;
 
   const go = (doc: DocEntry) => {
-    onClose();
+    onClose(false);
     navigate(`/docs/${doc.slug}`);
   };
 
@@ -98,7 +119,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
     <div
       className="dsearch-overlay"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) onClose(true);
       }}
     >
       <div
@@ -123,10 +144,23 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
             autoComplete="off"
             spellCheck={false}
           />
+          {query ? (
+            <button
+              type="button"
+              className="dsearch-panel__clear"
+              onClick={() => {
+                setQuery("");
+                inputRef.current?.focus();
+              }}
+              aria-label="清除搜索"
+            >
+              清除
+            </button>
+          ) : null}
           <button
             type="button"
             className="dsearch-panel__close"
-            onClick={onClose}
+            onClick={() => onClose(true)}
             aria-label="关闭搜索"
           >
             <CloseIcon size={16} />
@@ -183,8 +217,8 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
               >
                 <span className="dsearch-hit__no">{String(hit.doc.order).padStart(2, "0")}</span>
                 <span className="dsearch-hit__main">
-                  <strong>{hit.doc.title}</strong>
-                  <small>{hit.snippet}</small>
+                  <strong>{highlightTerms(hit.doc.title, hit.terms)}</strong>
+                  <small>{highlightTerms(hit.snippet, hit.terms)}</small>
                 </span>
                 <span className="dsearch-hit__latin">{hit.doc.latin}</span>
               </button>

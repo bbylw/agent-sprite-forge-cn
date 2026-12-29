@@ -1,8 +1,8 @@
+import { prefetchDocs } from "../App";
+import { EDITION, REPO_URL, SITE_LICENSE, SITE_YEAR } from "../data/meta";
 import { Link } from "../lib/router";
 import { Brand } from "./ui/Logo";
 import { GitHubIcon } from "./ui/Icons";
-
-const REPO = "https://github.com/0x0funky/agent-sprite-forge";
 
 export function SiteFooter() {
   return (
@@ -12,7 +12,9 @@ export function SiteFooter() {
           <div className="foot__brand">
             <Brand compact />
             <p>把一句话，锻成能玩的像素世界。给 AI agent 的 2D 游戏美术技能包。</p>
-            <span className="foot__ver">v1.1.3 · 2026 · MIT</span>
+            <span className="foot__ver">
+              {EDITION} · {SITE_YEAR} · {SITE_LICENSE}
+            </span>
           </div>
 
           <nav className="foot__nav" aria-label="页脚导航">
@@ -26,23 +28,37 @@ export function SiteFooter() {
             </div>
             <div>
               <h4>手册</h4>
-              <Link to="/docs">手册首页</Link>
-              <Link to="/docs/install">安装与运行</Link>
-              <Link to="/docs/which-ai">哪一家 AI</Link>
-              <Link to="/docs/prompts">提示词库</Link>
-              <Link to="/docs/limits">已知限制</Link>
+              <Link to="/docs" onMouseEnter={prefetchDocs} onFocus={prefetchDocs}>
+                手册首页
+              </Link>
+              <Link to="/docs/install" onMouseEnter={prefetchDocs} onFocus={prefetchDocs}>
+                安装与运行
+              </Link>
+              <Link to="/docs/which-ai" onMouseEnter={prefetchDocs} onFocus={prefetchDocs}>
+                哪一家 AI
+              </Link>
+              <Link to="/docs/prompts" onMouseEnter={prefetchDocs} onFocus={prefetchDocs}>
+                提示词库
+              </Link>
+              <Link to="/docs/limits" onMouseEnter={prefetchDocs} onFocus={prefetchDocs}>
+                已知限制
+              </Link>
             </div>
             <div>
               <h4>项目</h4>
-              <a href={REPO} target="_blank" rel="noreferrer">
+              <a href={REPO_URL} target="_blank" rel="noreferrer">
                 <GitHubIcon size={15} />
                 GitHub 源码
               </a>
-              <a href={`${REPO}/issues`} target="_blank" rel="noreferrer">
+              <a href={`${REPO_URL}/issues`} target="_blank" rel="noreferrer">
                 问题与建议
               </a>
-              <Link to="/docs/releases">版本记录</Link>
-              <Link to="/docs/skills-tools">技能与工具</Link>
+              <Link to="/docs/releases" onMouseEnter={prefetchDocs} onFocus={prefetchDocs}>
+                版本记录
+              </Link>
+              <Link to="/docs/skills-tools" onMouseEnter={prefetchDocs} onFocus={prefetchDocs}>
+                技能与工具
+              </Link>
             </div>
           </nav>
         </div>
@@ -53,7 +69,7 @@ export function SiteFooter() {
         </div>
 
         <div className="foot__bottom">
-          <span>基于 0x0funky/agent-sprite-forge 构建 · MIT License</span>
+          <span>基于 0x0funky/agent-sprite-forge 构建 · {SITE_LICENSE} License</span>
           <span className="foot__mid">所有画面来自真实运行素材</span>
           <button
             type="button"

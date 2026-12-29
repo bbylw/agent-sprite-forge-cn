@@ -1,17 +1,19 @@
 import {
   useEffect,
+  useRef,
   useSyncExternalStore,
   type AnchorHTMLAttributes,
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { SITE_ORIGIN } from "../data/meta";
 
 const NAV_EVENT = "forge:navigate";
 const ENV = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
 const RAW_BASE = ENV?.BASE_URL || "/";
 export const BASE_PATH = RAW_BASE.replace(/\/$/, "");
 export const SITE_URL =
-  typeof window !== "undefined" ? `${window.location.origin}${BASE_PATH}` : "https://asf.ndjp.net";
+  typeof window !== "undefined" ? `${window.location.origin}${BASE_PATH}` : SITE_ORIGIN;
 
 export type Route = {
   path: string;
@@ -66,9 +68,13 @@ export function withBase(to: string) {
 }
 
 export function navigate(to: string, options: { replace?: boolean } = {}) {
-  const url = new URL(to, window.location.origin);
+  const normalized =
+    to.startsWith("/") && BASE_PATH && to !== BASE_PATH && !to.startsWith(`${BASE_PATH}/`)
+      ? withBase(to)
+      : to;
+  const url = new URL(normalized, window.location.origin);
   if (url.origin !== window.location.origin) {
-    window.location.href = to;
+    window.location.href = normalized;
     return;
   }
 
@@ -115,18 +121,38 @@ export function Link({ to, children, onClick, ...rest }: LinkProps) {
   );
 }
 
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+export function scrollToElement(id: string) {
+  const node = document.getElementById(id);
+  if (!node) return false;
+  const behavior: ScrollBehavior = prefersReducedMotion() ? "instant" : "smooth";
+  node.scrollIntoView({ behavior, block: "start" });
+  window.history.replaceState(
+    null,
+    "",
+    `${window.location.pathname}${window.location.search}#${encodeURIComponent(id)}`,
+  );
+  return true;
+}
+
 export function scrollToHash(hash: string, behavior: ScrollBehavior = "instant") {
   if (!hash) {
     window.scrollTo({ top: 0, left: 0, behavior });
     return;
   }
   const id = hash.replace(/^#/, "");
+  const effectiveBehavior: ScrollBehavior = prefersReducedMotion() ? "instant" : behavior;
   let attempts = 0;
 
   const tryScroll = () => {
     const node = document.getElementById(id);
     if (node) {
-      node.scrollIntoView({ behavior, block: "start" });
+      node.scrollIntoView({ behavior: effectiveBehavior, block: "start" });
       return;
     }
     attempts += 1;
@@ -137,9 +163,13 @@ export function scrollToHash(hash: string, behavior: ScrollBehavior = "instant")
 }
 
 export function useScrollManager(route: Route) {
+  const prevPathRef = useRef(route.path);
+
   useEffect(() => {
+    const samePath = prevPathRef.current === route.path;
+    prevPathRef.current = route.path;
     if (route.hash) {
-      scrollToHash(route.hash);
+      scrollToHash(route.hash, samePath ? "smooth" : "instant");
       return;
     }
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });

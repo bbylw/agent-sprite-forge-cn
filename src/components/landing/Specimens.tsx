@@ -1,12 +1,27 @@
 import { useState } from "react";
 import { specimens, specimensIntro } from "../../data/site";
+import { handleRovingKeyDown } from "../../lib/a11y";
 import { media } from "../../lib/media";
 import { ForgeMedia } from "./ForgeMedia";
 import { SectionHead } from "./SectionHead";
 
+const TAB_IDS = specimens.map((entry) => `spec-tab-${entry.id}`);
+
 export function Specimens() {
   const [active, setActive] = useState(0);
   const item = specimens[active] ?? specimens[0];
+
+  const selectSpecimen = (next: number) => {
+    setActive(next);
+    const id = TAB_IDS[next];
+    if (id) {
+      document.getElementById(id)?.scrollIntoView({
+        behavior: "smooth",
+        inline: "nearest",
+        block: "nearest",
+      });
+    }
+  };
 
   return (
     <section className="sec sec--specimens" id="specimens" aria-labelledby="specimens-title">
@@ -16,7 +31,7 @@ export function Specimens() {
           latin={specimensIntro.latin}
           title={
             <span id="specimens-title">
-              四种产物，
+              五种产物，
               <br />
               一条流水线
             </span>
@@ -25,46 +40,42 @@ export function Specimens() {
         />
 
         <div className="spec" data-reveal>
-          <div
-            className="spec__list"
-            role="tablist"
-            aria-label="产物标本"
-            aria-orientation="vertical"
-          >
-            {specimens.map((entry, index) => {
-              const selected = index === active;
-              return (
-                <button
-                  key={entry.id}
-                  type="button"
-                  role="tab"
-                  id={`spec-tab-${entry.id}`}
-                  aria-selected={selected}
-                  aria-controls="spec-panel"
-                  tabIndex={selected ? 0 : -1}
-                  className={`spec__item ${selected ? "is-active" : ""}`}
-                  onClick={() => setActive(index)}
-                  onKeyDown={(event) => {
-                    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-                      event.preventDefault();
-                      const next =
-                        event.key === "ArrowDown"
-                          ? (index + 1) % specimens.length
-                          : (index - 1 + specimens.length) % specimens.length;
-                      setActive(next);
-                      document.getElementById(`spec-tab-${specimens[next].id}`)?.focus();
+          <div className="spec__listwrap">
+            <div className="spec__list" role="tablist" aria-label="产物标本">
+              {specimens.map((entry, index) => {
+                const selected = index === active;
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    role="tab"
+                    id={`spec-tab-${entry.id}`}
+                    aria-selected={selected}
+                    aria-controls="spec-panel"
+                    tabIndex={selected ? 0 : -1}
+                    className={`spec__item ${selected ? "is-active" : ""}`}
+                    onClick={() => selectSpecimen(index)}
+                    onKeyDown={(event) =>
+                      handleRovingKeyDown(
+                        event,
+                        index,
+                        specimens.length,
+                        selectSpecimen,
+                        TAB_IDS,
+                        "both",
+                      )
                     }
-                  }}
-                >
-                  <span className="spec__no">{entry.no}</span>
-                  <span className="spec__item-main">
-                    <strong>{entry.name}</strong>
-                    <small>{entry.short}</small>
-                  </span>
-                  <span className="spec__latin">{entry.latin}</span>
-                </button>
-              );
-            })}
+                  >
+                    <span className="spec__no">{entry.no}</span>
+                    <span className="spec__item-main">
+                      <strong>{entry.name}</strong>
+                      <small>{entry.short}</small>
+                    </span>
+                    <span className="spec__latin">{entry.latin}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div

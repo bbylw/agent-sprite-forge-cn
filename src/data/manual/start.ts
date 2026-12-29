@@ -271,6 +271,7 @@ python "<技能目录>/generate2dmedia/scripts/route_media.py" resolve --kind vi
         t: "figure",
         video: "ai/fighters.mp4",
         src: "ai/fighters-poster.webp",
+        ratio: "quad",
         alt: "同一招飞踢的四个版本：Codex、Grok、Claude 加 Codex、Claude 加 Codex 加 Grok，先按游戏速度播放，再慢放一次。",
         caption:
           "同一张成品 sprite、同一句“飞踢加跑步”的需求，四种配置各做一次；舞台、木桩、打击特效与慢放为展示后加。",

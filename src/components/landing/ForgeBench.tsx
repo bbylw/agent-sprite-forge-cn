@@ -1,25 +1,39 @@
 import { useEffect, useState } from "react";
 import { recipes } from "../../data/site";
+import { handleRovingKeyDown } from "../../lib/a11y";
+import { useInView, useReducedMotion } from "../../lib/hooks";
+import { PauseIcon, PlayIcon } from "../ui/Icons";
 import { ForgeMedia } from "./ForgeMedia";
 import { SectionHead } from "./SectionHead";
-import { PauseIcon, PlayIcon } from "../ui/Icons";
 
 const STEP_MS = 3600;
+const RECIPE_TAB_IDS = recipes.map((entry) => `recipe-tab-${entry.id}`);
 
 export function ForgeBench() {
   const [recipeIndex, setRecipeIndex] = useState(0);
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [pageVisible, setPageVisible] = useState(() =>
+    typeof document === "undefined" ? true : !document.hidden,
+  );
+  const reduced = useReducedMotion();
+  const { ref: sectionRef, inView } = useInView<HTMLElement>("0px", 0.12);
   const recipe = recipes[recipeIndex] ?? recipes[0];
   const step = recipe.steps[stepIndex] ?? recipe.steps[0];
 
   useEffect(() => {
-    if (!playing) return;
+    const syncVisibility = () => setPageVisible(!document.hidden);
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => document.removeEventListener("visibilitychange", syncVisibility);
+  }, []);
+
+  useEffect(() => {
+    if (!playing || reduced || !inView || !pageVisible) return;
     const timer = window.setInterval(() => {
       setStepIndex((value) => (value + 1) % recipe.steps.length);
     }, STEP_MS);
     return () => window.clearInterval(timer);
-  }, [playing, recipe.steps.length]);
+  }, [playing, reduced, inView, pageVisible, recipe.steps.length]);
 
   const pickRecipe = (index: number) => {
     setRecipeIndex(index);
@@ -35,7 +49,7 @@ export function ForgeBench() {
   const progress = (stepIndex + 1) / recipe.steps.length;
 
   return (
-    <section className="sec sec--bench" id="bench" aria-labelledby="bench-title">
+    <section ref={sectionRef} className="sec sec--bench" id="bench" aria-labelledby="bench-title">
       <div className="container">
         <SectionHead
           no="02"
@@ -60,8 +74,19 @@ export function ForgeBench() {
                 id={`recipe-tab-${entry.id}`}
                 aria-selected={index === recipeIndex}
                 aria-controls="bench-panel"
+                tabIndex={index === recipeIndex ? 0 : -1}
                 className={index === recipeIndex ? "is-active" : ""}
                 onClick={() => pickRecipe(index)}
+                onKeyDown={(event) =>
+                  handleRovingKeyDown(
+                    event,
+                    index,
+                    recipes.length,
+                    pickRecipe,
+                    RECIPE_TAB_IDS,
+                    "horizontal",
+                  )
+                }
               >
                 <span>{entry.no}</span>
                 <strong>{entry.label}</strong>
@@ -106,9 +131,10 @@ export function ForgeBench() {
                 className="bench__play"
                 onClick={() => setPlaying((value) => !value)}
                 aria-pressed={playing}
+                disabled={reduced}
               >
-                {playing ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
-                {playing ? "暂停演示" : "自动演示"}
+                {playing && !reduced ? <PauseIcon size={13} /> : <PlayIcon size={13} />}
+                {playing && !reduced ? "暂停演示" : "自动演示"}
               </button>
             </aside>
 
@@ -133,7 +159,7 @@ export function ForgeBench() {
                 <i className="corner corner--bl" aria-hidden="true" />
                 <i className="corner corner--br" aria-hidden="true" />
               </div>
-              <div className="bench__note">
+              <div className="bench__note" aria-live="polite">
                 <div className="bench__notehead">
                   <h3>{step.title}</h3>
                   <span>{step.meta}</span>

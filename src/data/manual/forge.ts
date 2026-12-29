@@ -92,6 +92,7 @@ attack and hurt, and export it for Godot.`,
         t: "figure",
         video: "pipeline/aria-scene.mp4",
         src: "pipeline/aria-scene-poster.webp",
+        ratio: "frame",
         alt: "Aria 跑过生成的草原背景，刺出一剑后继续奔跑。",
         caption:
           "一张母图（本机 Codex CLI 生成）→ 每个动作一段 Grok 图生视频 → 六个动作；场景中的每一帧都来自实机运行。",
@@ -169,6 +170,8 @@ python "<video2dsprite>/scripts/sprite_set.py" accept`,
       {
         t: "figure",
         src: "pipeline/fox-poses.webp",
+        ratio: "strip",
+        fit: "contain",
         alt: "狐耳女剑士跳劈的六个关键姿势：蹲低、蓄势、起跳、举刀、劈落、收势，每格都有编号。",
         caption:
           "从左到右、从上到下：六个关键姿势定义重心、持刀手与前冲距离；工具先看结构，再让模型补中间画。",
@@ -181,7 +184,7 @@ python "<video2dsprite>/scripts/sprite_set.py" accept`,
         t: "note",
         tone: "note",
         title: "先判断你该不该用这条路",
-        text: "只要 Grok 时不要用文字画动作——官方实测它不会严格照着形状图画，应改走图生视频路线。没有视频路线、或想精确控制节奏与前冲距离时，文字画动作最合适。",
+        text: "只有 Grok 时不要用文字画动作——官方实测它不会严格照着形状图画，应改走图生视频路线。没有视频路线、或想精确控制节奏与前冲距离时，文字画动作最合适。",
       },
       { t: "h", text: "四步拆解" },
       {
@@ -212,6 +215,8 @@ python "<video2dsprite>/scripts/sprite_set.py" accept`,
       {
         t: "figure",
         src: "pipeline/move-4.webp",
+        ratio: "strip",
+        fit: "contain",
         alt: "跳劈完成后的像素帧表：站立、蹲低、起跳、半空举刀、劈下、低身落地、再站起，衣服恢复为红色。",
         caption:
           "完成：13 张画排成一张可切分的 sprite sheet。工具把记号色换回原色、让脚踩在地上，并排好每张停多久。",
@@ -514,6 +519,8 @@ paint the five views on its shape. Keep the same height and palette in every dir
       {
         t: "figure",
         src: "pixel/kael-picture.webp",
+        ratio: "square",
+        fit: "contain",
         alt: "银发剑士 Kael 的原始生成图，造型完整、明暗丰富，但含 88,410 种颜色。",
         caption:
           "起点：一张很好的 AI 插画。角色本身有 88,410 种颜色，直接缩到 33×55 会留下 1,033 色与 413 个柔边像素。",
@@ -595,7 +602,7 @@ paint the five views on its shape. Keep the same height and palette in every dir
         src: "world/pixel-battle-poster.webp",
         alt: "四名 1× 真像素角色在石砌庭院里战斗：剑士、法师、骷髅骑士与冰龙，动作干净利落。",
         caption:
-          "pixel looks 战斗演示：四名 1× 角色、14 套动作、168 张画，1× 渲染、2× 显示；背景为一 384×216 生成画。",
+          "pixel looks 战斗演示：四名 1× 角色、14 套动作、168 张画，1× 渲染、2× 显示；背景是一张 384×216 生成画。",
       },
       { t: "h", text: "hibit：把平涂 AI 图变成像素画" },
       {

@@ -16,7 +16,7 @@ export type Block =
       caption?: string;
       video?: string;
       fit?: "cover" | "contain";
-      ratio?: "wide" | "frame" | "square";
+      ratio?: "wide" | "frame" | "quad" | "strip" | "square";
       mat?: "dark" | "paper";
     }
   | { t: "steps"; items: { title: string; text: string; meta?: string }[] }

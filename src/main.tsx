@@ -1,7 +1,6 @@
 import "@fontsource-variable/bricolage-grotesque/index.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
 import "./styles/index.css";
-import "./styles/docs.css";
 
 import { createRoot } from "react-dom/client";
 import App from "./App";

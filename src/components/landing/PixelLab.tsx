@@ -1,11 +1,19 @@
 import { useState } from "react";
 import { pixelContenders, v04Proof } from "../../data/site";
+import { handleRovingKeyDown } from "../../lib/a11y";
 import { media } from "../../lib/media";
 import { SectionHead } from "./SectionHead";
 
+const MAX_COLORS = Math.max(...pixelContenders.map((item) => item.colors));
+const TAB_IDS = pixelContenders.map((item) => `plab-tab-${item.id}`);
+
 export function PixelLab() {
   const [activeId, setActiveId] = useState("asf");
-  const active = pixelContenders.find((item) => item.id === activeId) ?? pixelContenders[2];
+  const activeIndex = Math.max(
+    0,
+    pixelContenders.findIndex((item) => item.id === activeId),
+  );
+  const active = pixelContenders[activeIndex] ?? pixelContenders[2];
 
   return (
     <section className="sec sec--pixel" id="pixel" aria-labelledby="pixel-title">
@@ -28,14 +36,15 @@ export function PixelLab() {
             <div className="plab__bar">
               <span>EVIDENCE · 80 PX ARCHER</span>
               <span>
-                {String(pixelContenders.findIndex((item) => item.id === active.id) + 1).padStart(
-                  2,
-                  "0",
-                )}{" "}
-                / 03 · 2× SHOW
+                {String(activeIndex + 1).padStart(2, "0")} / 0{pixelContenders.length} · 2× SHOW
               </span>
             </div>
-            <div className="plab__stage">
+            <div
+              className="plab__stage"
+              id="plab-panel"
+              role="tabpanel"
+              aria-labelledby={`plab-tab-${active.id}`}
+            >
               <img
                 key={active.id}
                 className="plab__img"
@@ -50,14 +59,27 @@ export function PixelLab() {
               </span>
             </div>
             <div className="plab__tabs" role="tablist" aria-label="三种像素做法">
-              {pixelContenders.map((item) => (
+              {pixelContenders.map((item, index) => (
                 <button
                   key={item.id}
                   type="button"
                   role="tab"
+                  id={`plab-tab-${item.id}`}
                   aria-selected={item.id === active.id}
+                  aria-controls="plab-panel"
+                  tabIndex={item.id === active.id ? 0 : -1}
                   className={item.id === active.id ? "is-active" : ""}
                   onClick={() => setActiveId(item.id)}
+                  onKeyDown={(event) =>
+                    handleRovingKeyDown(
+                      event,
+                      index,
+                      pixelContenders.length,
+                      (next) => setActiveId(pixelContenders[next].id),
+                      TAB_IDS,
+                      "horizontal",
+                    )
+                  }
                 >
                   <span>{item.name}</span>
                   <small>{item.latin}</small>
@@ -70,6 +92,7 @@ export function PixelLab() {
             <p className="plab__kicker">同一名 80 px 弓箭手 · 同一张设计图</p>
             <div
               className={`plab__result ${active.id === "asf" ? "is-good" : "is-bad"}`}
+              aria-live="polite"
               key={active.id}
             >
               <span className="plab__latin">{active.latin}</span>
@@ -88,7 +111,7 @@ export function PixelLab() {
             <div className="plab__chart" aria-label="颜色数量对比，平方根比例尺">
               <span className="plab__chartlabel">COLOR COUNT · 平方根比例尺</span>
               {pixelContenders.map((item) => {
-                const width = Math.max(2.5, (Math.sqrt(item.colors) / Math.sqrt(75873)) * 100);
+                const width = Math.max(2.5, (Math.sqrt(item.colors) / Math.sqrt(MAX_COLORS)) * 100);
                 return (
                   <button
                     key={item.id}

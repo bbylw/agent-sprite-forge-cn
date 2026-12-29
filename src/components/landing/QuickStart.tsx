@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { copyText } from "../../lib/copy";
+import { prefetchDocs } from "../../App";
 import { installTabs } from "../../data/site";
+import { handleRovingKeyDown } from "../../lib/a11y";
+import { copyText } from "../../lib/copy";
 import { Link } from "../../lib/router";
 import { CopyCommand } from "../CopyCommand";
-import { CheckIcon, CopyIcon } from "../ui/Icons";
+import { CheckIcon, CopyIcon, SparkIcon, TerminalIcon } from "../ui/Icons";
 import { SectionHead } from "./SectionHead";
 
 const FIRST_PROMPT =
@@ -16,6 +18,8 @@ const REQS: [string, string][] = [
   ["浏览器", "Chrome / Edge"],
   ["pixelfx", "可选 · Node 18+"],
 ];
+
+const INSTALL_TAB_IDS = installTabs.map((item) => `install-tab-${item.id}`);
 
 function PromptCopy() {
   const [copied, setCopied] = useState(false);
@@ -46,6 +50,48 @@ function PromptCopy() {
         <span aria-live="polite">{copied ? "已复制" : "复制提示词"}</span>
       </button>
     </div>
+  );
+}
+
+function CopyAllButton({ commands, label }: { commands: string[]; label: string }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | null>(null);
+
+  useEffect(() => {
+    setCopied(false);
+    if (timer.current) {
+      window.clearTimeout(timer.current);
+      timer.current = null;
+    }
+  }, [label]);
+
+  useEffect(() => {
+    return () => {
+      if (timer.current) window.clearTimeout(timer.current);
+    };
+  }, []);
+
+  const handleCopyAll = async () => {
+    try {
+      await copyText(commands.join("\n"));
+      setCopied(true);
+      if (timer.current) window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      className="start__copyall"
+      onClick={handleCopyAll}
+      aria-label={copied ? `已复制 ${label} 全部命令` : `复制 ${label} 全部命令`}
+    >
+      {copied ? <CheckIcon size={13} /> : <TerminalIcon size={13} />}
+      <span aria-live="polite">{copied ? "已复制" : "复制全部"}</span>
+    </button>
   );
 }
 
@@ -99,7 +145,7 @@ export function QuickStart() {
 
           <div className="start__right">
             <div className="start__tabs" role="tablist" aria-label="选择 AI 宿主">
-              {installTabs.map((item) => (
+              {installTabs.map((item, index) => (
                 <button
                   key={item.id}
                   type="button"
@@ -107,8 +153,19 @@ export function QuickStart() {
                   id={`install-tab-${item.id}`}
                   aria-selected={item.id === tabId}
                   aria-controls="install-panel"
+                  tabIndex={item.id === tabId ? 0 : -1}
                   className={item.id === tabId ? "is-active" : ""}
                   onClick={() => setTabId(item.id)}
+                  onKeyDown={(event) =>
+                    handleRovingKeyDown(
+                      event,
+                      index,
+                      installTabs.length,
+                      (next) => setTabId(installTabs[next].id),
+                      INSTALL_TAB_IDS,
+                      "horizontal",
+                    )
+                  }
                 >
                   <strong>{item.label}</strong>
                   <small>{item.latin}</small>
@@ -123,7 +180,10 @@ export function QuickStart() {
               aria-labelledby={`install-tab-${tab.id}`}
               key={tab.id}
             >
-              <p className="start__tabnote">{tab.note}</p>
+              <div className="start__panelhead">
+                <p className="start__tabnote">{tab.note}</p>
+                <CopyAllButton commands={tab.commands.map((cmd) => cmd.code)} label={tab.label} />
+              </div>
               <ol className="start__cmds">
                 {tab.commands.map((cmd, index) => (
                   <li key={cmd.label}>
@@ -133,16 +193,26 @@ export function QuickStart() {
                 ))}
               </ol>
               <p className="start__tip">
-                <CopyIcon size={14} />
-                {tab.tip}
+                <SparkIcon size={14} />
+                <span>{tab.tip}</span>
               </p>
             </div>
 
             <div className="start__cta">
-              <Link to="/docs/install" className="btn btn--ember">
+              <Link
+                to="/docs/install"
+                className="btn btn--ember"
+                onMouseEnter={prefetchDocs}
+                onFocus={prefetchDocs}
+              >
                 完整安装手册
               </Link>
-              <Link to="/docs/prompts" className="btn btn--ghost">
+              <Link
+                to="/docs/prompts"
+                className="btn btn--ghost"
+                onMouseEnter={prefetchDocs}
+                onFocus={prefetchDocs}
+              >
                 复制更多提示词
               </Link>
             </div>

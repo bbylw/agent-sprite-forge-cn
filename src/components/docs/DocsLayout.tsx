@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link, useRoute } from "../../lib/router";
-import { EDITION, allDocs, docGroups, type DocEntry, type Heading } from "../../data/docs";
+import { allDocs, docGroups, type DocEntry, type Heading } from "../../data/docs";
+import { EDITION, RELEASE_DATE, REPO_URL, SITE_LICENSE } from "../../data/meta";
+import { searchShortcut } from "../../lib/platform";
+import { Link, scrollToElement, useRoute } from "../../lib/router";
 import { Brand } from "../ui/Logo";
 import {
   ArrowUpIcon,
@@ -18,6 +20,7 @@ type Theme = "night" | "paper";
 const THEME_KEY = "forge-docs-theme";
 
 function readTheme(): Theme {
+  if (typeof window === "undefined") return "night";
   try {
     const saved = window.localStorage.getItem(THEME_KEY);
     if (saved === "paper" || saved === "night") return saved;
@@ -25,6 +28,11 @@ function readTheme(): Theme {
     /* private mode */
   }
   return "night";
+}
+
+function setDocumentMeta(name: string, content: string) {
+  const node = document.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
+  if (node) node.setAttribute("content", content);
 }
 
 function NavList({ activeSlug, onNavigate }: { activeSlug: string; onNavigate?: () => void }) {
@@ -70,16 +78,16 @@ export function DocsLayout({
   children: ReactNode;
 }) {
   const route = useRoute();
-  const [theme, setTheme] = useState<Theme>("night");
+  const [theme, setTheme] = useState<Theme>(readTheme);
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeId, setActiveId] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const progressRef = useRef<HTMLElement | null>(null);
+  const searchBtnRef = useRef<HTMLButtonElement | null>(null);
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const drawerCloseRef = useRef<HTMLButtonElement | null>(null);
   const burgerRef = useRef<HTMLButtonElement | null>(null);
-  const progressValue = useRef(0);
   const activeSlug = doc?.slug ?? "";
   const tocKey = useMemo(() => toc.map((item) => item.id).join("|"), [toc]);
 
@@ -88,13 +96,11 @@ export function DocsLayout({
     window.setTimeout(() => burgerRef.current?.focus({ preventScroll: true }), 0);
   };
 
-  const isMac = useMemo(() => {
-    if (typeof navigator === "undefined") return false;
-    return /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
-  }, []);
-
-  useEffect(() => {
-    setTheme(readTheme());
+  const closeSearch = useCallback((restoreFocus = true) => {
+    setSearchOpen(false);
+    if (restoreFocus) {
+      window.setTimeout(() => searchBtnRef.current?.focus({ preventScroll: true }), 0);
+    }
   }, []);
 
   useEffect(() => {
@@ -103,6 +109,12 @@ export function DocsLayout({
     } catch {
       /* private mode */
     }
+    setDocumentMeta("theme-color", theme === "paper" ? "#efe6d4" : "#0b0a08");
+    setDocumentMeta("color-scheme", theme === "paper" ? "light" : "dark");
+    return () => {
+      setDocumentMeta("theme-color", "#0b0a08");
+      setDocumentMeta("color-scheme", "dark");
+    };
   }, [theme]);
 
   useEffect(() => {
@@ -121,7 +133,6 @@ export function DocsLayout({
       if (progressRef.current) {
         progressRef.current.style.transform = `scaleX(${next.toFixed(4)})`;
       }
-      progressValue.current = next;
       setScrolled(y > 8);
 
       const marker = Math.min(170, window.innerHeight * 0.3);
@@ -196,11 +207,7 @@ export function DocsLayout({
   }, [activeSlug]);
 
   const jumpToHeading = useCallback((id: string) => {
-    const node = document.getElementById(id);
-    if (!node) return;
-    node.scrollIntoView({ behavior: "smooth", block: "start" });
-    history.replaceState(null, "", `${location.pathname}${location.search}#${id}`);
-    setActiveId(id);
+    if (scrollToElement(id)) setActiveId(id);
   }, []);
 
   const toggleTheme = () => setTheme((value) => (value === "night" ? "paper" : "night"));
@@ -218,6 +225,7 @@ export function DocsLayout({
           <span className="docs-head__label">锻造手册</span>
 
           <button
+            ref={searchBtnRef}
             type="button"
             className="docs-searchbtn"
             onClick={() => setSearchOpen(true)}
@@ -226,7 +234,7 @@ export function DocsLayout({
           >
             <SearchIcon size={16} />
             <span>搜索手册…</span>
-            <kbd>{isMac ? "⌘ K" : "Ctrl K"}</kbd>
+            <kbd>{searchShortcut}</kbd>
           </button>
 
           <div className="docs-head__actions">
@@ -241,7 +249,7 @@ export function DocsLayout({
             </button>
             <a
               className="docs-iconbtn docs-iconbtn--gh"
-              href="https://github.com/0x0funky/agent-sprite-forge"
+              href={REPO_URL}
               target="_blank"
               rel="noreferrer"
               aria-label="在 GitHub 打开 0x0funky/agent-sprite-forge"
@@ -285,8 +293,10 @@ export function DocsLayout({
             <div className="docs-side__foot">
               <span className="mono-label">EDITION</span>
               <div className="docs-side__ver">
-                <span>1.1.3 · 2026-12-28</span>
-                <em>MIT</em>
+                <span>
+                  {EDITION.replace(/^v/, "")} · {RELEASE_DATE}
+                </span>
+                <em>{SITE_LICENSE}</em>
               </div>
               <p>Master · Motion · Pixel · World</p>
             </div>
@@ -374,7 +384,7 @@ export function DocsLayout({
         </div>
       )}
 
-      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <SearchDialog open={searchOpen} onClose={closeSearch} />
     </div>
   );
 }

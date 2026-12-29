@@ -1,8 +1,13 @@
-import { CodeBlock, type CodeLang as UiLang } from "../CodeBlock";
-import { ForgeMedia } from "../landing/ForgeMedia";
+import { useEffect, useRef, useState } from "react";
 import { headingId } from "../../data/docs";
 import type { Block, CodeLang } from "../../data/types";
+import { copyText } from "../../lib/copy";
 import { renderInline } from "../../lib/inline";
+import { media } from "../../lib/media";
+import { scrollToElement } from "../../lib/router";
+import { CodeBlock, type CodeLang as UiLang } from "../CodeBlock";
+import { ForgeMedia } from "../landing/ForgeMedia";
+import { CheckIcon, CloseIcon } from "../ui/Icons";
 
 const LANG_MAP: Record<CodeLang, UiLang> = {
   shell: "shell",
@@ -50,8 +55,100 @@ const TONE_LABEL: Record<NonNullable<Extract<Block, { t: "note" }>["tone"]>, str
   good: "CHECK",
 };
 
+type LightboxState = {
+  src: string;
+  alt: string;
+  caption?: string;
+  mat: "dark" | "paper";
+  figNo: string;
+  trigger: HTMLButtonElement | null;
+};
+
+function FigureLightbox({ item, onClose }: { item: LightboxState; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const timer = window.setTimeout(() => closeRef.current?.focus(), 20);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      className="dlightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`放大查看：${item.alt}`}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div className={`dlightbox__panel dlightbox__panel--${item.mat}`}>
+        <div className="dlightbox__bar">
+          <span className="mono-label">FIG. {item.figNo}</span>
+          <button
+            ref={closeRef}
+            type="button"
+            className="dlightbox__close"
+            onClick={onClose}
+            aria-label="关闭预览"
+          >
+            <CloseIcon size={16} />
+            <span>关闭预览</span>
+          </button>
+        </div>
+        <div className="dlightbox__stage">
+          <img src={media(item.src)} alt={item.alt} draggable={false} />
+        </div>
+        {item.caption ? <p className="dlightbox__cap">{renderInline(item.caption)}</p> : null}
+      </div>
+    </div>
+  );
+}
+
 export function Blocks({ blocks }: { blocks: Block[] }) {
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<LightboxState | null>(null);
+  const copyTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    };
+  }, []);
+
+  const handleHeadingLink = async (id: string) => {
+    scrollToElement(id);
+    try {
+      await copyText(window.location.href);
+      setCopiedId(id);
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopiedId(null), 1600);
+    } catch {
+      setCopiedId(null);
+    }
+  };
+
+  const closeLightbox = () => {
+    const trigger = lightbox?.trigger ?? null;
+    setLightbox(null);
+    window.setTimeout(() => trigger?.focus({ preventScroll: true }), 0);
+  };
+
   let hIndex = 0;
+  let figIndex = 0;
 
   return (
     <>
@@ -66,10 +163,7 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
           case "h": {
             hIndex += 1;
             const id = headingId(index);
-            const jump = () => {
-              document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-              history.replaceState(null, "", `${location.pathname}${location.search}#${id}`);
-            };
+            const copied = copiedId === id;
             return (
               <h2 key={index} id={id} className="doc-h">
                 <span className="doc-h__no" aria-hidden="true">
@@ -77,15 +171,19 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
                 </span>
                 <span className="doc-h__text">{block.text}</span>
                 <a
-                  className="doc-anchor"
+                  className={`doc-anchor ${copied ? "is-copied" : ""}`}
                   href={`#${id}`}
-                  aria-label={`本节链接：${block.text}`}
+                  aria-label={copied ? `已复制链接：${block.text}` : `本节链接：${block.text}`}
+                  title={copied ? "已复制链接" : "本节链接"}
                   onClick={(event) => {
                     event.preventDefault();
-                    jump();
+                    void handleHeadingLink(id);
                   }}
                 >
-                  #
+                  {copied ? <CheckIcon size={16} /> : "#"}
+                  <span className="sr-only" aria-live="polite">
+                    {copied ? "已复制链接" : ""}
+                  </span>
                 </a>
               </h2>
             );
@@ -130,7 +228,10 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
             );
           }
           case "figure": {
+            figIndex += 1;
+            const figNo = String(figIndex).padStart(2, "0");
             const isVideo = Boolean(block.video);
+            const mat = block.mat ?? "dark";
             const asset = isVideo
               ? { kind: "video" as const, src: block.video!, poster: block.src }
               : { kind: "image" as const, src: block.src };
@@ -138,10 +239,33 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
               <figure
                 key={index}
                 className={`dfigure dfigure--${block.ratio ?? "wide"}`}
-                data-mat={block.mat ?? "dark"}
+                data-mat={mat}
               >
                 <div className="dfigure__frame">
-                  <ForgeMedia asset={asset} alt={block.alt} fit={block.fit ?? "cover"} />
+                  {isVideo ? (
+                    <ForgeMedia asset={asset} alt={block.alt} fit={block.fit ?? "cover"} />
+                  ) : (
+                    <button
+                      type="button"
+                      className="dfigure__zoombtn"
+                      aria-label={`放大查看：${block.alt}`}
+                      onClick={(event) =>
+                        setLightbox({
+                          src: block.src,
+                          alt: block.alt,
+                          caption: block.caption,
+                          mat,
+                          figNo,
+                          trigger: event.currentTarget,
+                        })
+                      }
+                    >
+                      <ForgeMedia asset={asset} alt={block.alt} fit={block.fit ?? "cover"} />
+                      <span className="dfigure__zoomhint" aria-hidden="true">
+                        放大查看
+                      </span>
+                    </button>
+                  )}
                   <i className="corner corner--tl" aria-hidden="true" />
                   <i className="corner corner--tr" aria-hidden="true" />
                   <i className="corner corner--bl" aria-hidden="true" />
@@ -150,7 +274,7 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
                 {block.caption ? (
                   <figcaption>
                     <span className="dfigure__mark" aria-hidden="true">
-                      FIG. {String(index).padStart(2, "0")}
+                      FIG. {figNo}
                     </span>
                     <span>{renderInline(block.caption)}</span>
                   </figcaption>
@@ -211,6 +335,7 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
             return null;
         }
       })}
+      {lightbox ? <FigureLightbox item={lightbox} onClose={closeLightbox} /> : null}
     </>
   );
 }

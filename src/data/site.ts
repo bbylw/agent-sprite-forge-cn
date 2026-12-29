@@ -126,7 +126,7 @@ export const stageDemos: StageDemo[] = [
 
 export const specimensIntro = {
   latin: "SPECIMEN INDEX",
-  title: "四种产物，一条流水线",
+  title: "五种产物，一条流水线",
   lede: "从一枚 1× 像素小人，到一整套动作、会旋转的物件、八个方向的行走，再到能走进去的地图。每一件都是真实运行、真实导出的结果。",
 };
 
@@ -293,7 +293,7 @@ export const recipes: Recipe[] = [
       {
         title: "先得到一张好画",
         body: "图像模型画的银发剑士：造型、明暗、配色都在，看起来已经很像像素画。角色本身有 88,410 种颜色。",
-        media: { kind: "image", src: "pixel/kael-picture.png" },
+        media: { kind: "image", src: "pixel/kael-picture.webp" },
         meta: "原图 1254 × 1254",
       },
       {

@@ -1,5 +1,6 @@
-import { Link } from "../../lib/router";
+import { useRef } from "react";
 import { EDITION, SYNCED, getNeighbors, groupOf, type DocEntry } from "../../data/docs";
+import { Link, scrollToElement } from "../../lib/router";
 import { Blocks } from "./Blocks";
 import { useDocToc } from "./toc-context";
 
@@ -8,10 +9,11 @@ export function DocArticle({ doc }: { doc: DocEntry }) {
   const { prev, next } = getNeighbors(doc);
   const toc = useDocToc();
   const pad = String(doc.order).padStart(2, "0");
+  const mobileTocRef = useRef<HTMLDetailsElement | null>(null);
 
   const jump = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    history.replaceState(null, "", `${location.pathname}${location.search}#${id}`);
+    if (mobileTocRef.current) mobileTocRef.current.open = false;
+    scrollToElement(id);
   };
 
   return (
@@ -35,7 +37,7 @@ export function DocArticle({ doc }: { doc: DocEntry }) {
       </header>
 
       {toc.length > 1 && (
-        <details className="doc-mobiletoc">
+        <details className="doc-mobiletoc" ref={mobileTocRef}>
           <summary>
             <span>本页目录</span>
             <em>{toc.length} 节</em>

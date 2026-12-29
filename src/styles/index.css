@@ -42,8 +42,8 @@
   --paper-2: #e4d8c2;
   --bone: #f3ead8;
   --bone-2: #cfc2ad;
-  --muted: #928574;
-  --dim: #6d6154;
+  --muted: #a39684;
+  --dim: #8d8070;
   --line: rgba(243, 234, 216, 0.12);
   --line-2: rgba(243, 234, 216, 0.24);
   --ember: #ff5b22;
@@ -115,6 +115,30 @@ button {
 :focus-visible {
   outline: 2px solid var(--ember);
   outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.page-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--coal);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
 }
 
 .skip-link {
@@ -360,7 +384,9 @@ button {
     border-color 0.25s;
 }
 .sitehead.is-scrolled {
-  background: rgba(11, 10, 8, 0.97);
+  background: rgba(11, 10, 8, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom-color: var(--line);
 }
 .sitehead__inner {
@@ -678,6 +704,7 @@ button {
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
   color: var(--bone);
 }
 .hero__rail > div:first-child dt {
@@ -716,8 +743,8 @@ button {
   padding: 0 12px;
   border-bottom: 1px solid var(--line);
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.11em;
+  font-size: 10px;
+  letter-spacing: 0.1em;
   color: var(--muted);
 }
 .fstage__live {
@@ -737,19 +764,25 @@ button {
   margin-left: 14px;
   padding-left: 14px;
   border-left: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.fstage__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
 }
 .fstage__gridbtn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-left: auto;
   padding: 6px 8px;
   border: 1px solid var(--line);
   background: transparent;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.05em;
+  font-size: 10px;
+  letter-spacing: 0.04em;
   cursor: pointer;
   transition:
     color 0.2s,
@@ -785,8 +818,8 @@ button {
   background: rgba(11, 10, 8, 0.84);
   color: var(--gold);
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.12em;
+  font-size: 10px;
+  letter-spacing: 0.1em;
 }
 .fstage__latin {
   position: absolute;
@@ -795,10 +828,10 @@ button {
   z-index: 2;
   padding: 4px 8px;
   background: rgba(11, 10, 8, 0.76);
-  color: rgba(243, 234, 216, 0.72);
+  color: rgba(243, 234, 216, 0.78);
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.13em;
+  font-size: 10px;
+  letter-spacing: 0.1em;
 }
 .fstage__grid {
   position: absolute;
@@ -836,7 +869,8 @@ button {
 }
 .fstage__tabs button span {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
   color: var(--dim);
 }
 .fstage__tabs button:hover {
@@ -864,11 +898,12 @@ button {
   gap: 18px;
   margin: 0;
   min-width: 0;
+  font-variant-numeric: tabular-nums;
 }
 .fstage__specs dt {
   font-family: var(--font-mono);
-  font-size: 8px;
-  letter-spacing: 0.09em;
+  font-size: 10px;
+  letter-spacing: 0.06em;
   color: var(--dim);
   white-space: nowrap;
 }
@@ -879,15 +914,44 @@ button {
   color: var(--bone);
   white-space: nowrap;
 }
+.fstage__palettewrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex: none;
+}
 .fstage__palette {
   display: flex;
   flex: none;
   gap: 3px;
 }
-.fstage__palette i {
-  width: 11px;
+.fstage__palette button {
+  width: 12px;
   height: 26px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition:
+    transform 0.16s var(--ease),
+    border-color 0.16s;
+}
+.fstage__palette button:hover,
+.fstage__palette button:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--bone);
+}
+.fstage__palette button.is-copied {
+  transform: translateY(-3px);
+  border-color: var(--ember);
+}
+.fstage__swatch-toast {
+  min-height: 13px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  white-space: nowrap;
 }
 .fstage__caption {
   margin: 0;
@@ -989,6 +1053,10 @@ button {
   grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
   gap: clamp(22px, 3.4vw, 48px);
   align-items: start;
+}
+.spec__listwrap {
+  position: relative;
+  min-width: 0;
 }
 .spec__list {
   border-top: 1px solid var(--line-2);
@@ -1201,6 +1269,7 @@ button {
   margin: 0 0 18px;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
 }
 .spec__stats > div {
   padding: 12px 10px 12px 14px;
@@ -1212,8 +1281,8 @@ button {
 }
 .spec__stats dt {
   font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.1em;
+  font-size: 10px;
+  letter-spacing: 0.08em;
   color: var(--dim);
 }
 .spec__stats dd {
@@ -1410,6 +1479,10 @@ button {
   color: var(--ember);
   background: rgba(255, 91, 34, 0.08);
 }
+.bench__play:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 .bench__main {
   min-width: 0;
 }
@@ -1421,8 +1494,9 @@ button {
   padding: 0 16px;
   border-bottom: 1px solid var(--line);
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.11em;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 .bench__stage {
@@ -1460,7 +1534,7 @@ button {
   border: 1px solid rgba(255, 91, 34, 0.32);
   color: var(--ember);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 10px;
   white-space: nowrap;
 }
 .bench__note p {
@@ -1474,6 +1548,7 @@ button {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
   border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
 }
 .bench__metrics > div {
   padding: 15px 18px 17px;
@@ -1484,8 +1559,8 @@ button {
 }
 .bench__metrics dt {
   font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.11em;
+  font-size: 10px;
+  letter-spacing: 0.08em;
   color: var(--dim);
 }
 .bench__metrics dd {
@@ -1654,6 +1729,7 @@ button {
   margin: 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
 }
 .plab__result dl > div {
   padding: 12px 12px 12px 14px;
@@ -1665,8 +1741,8 @@ button {
 }
 .plab__result dt {
   font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.1em;
+  font-size: 10px;
+  letter-spacing: 0.08em;
   color: var(--dim);
 }
 .plab__result dd {
@@ -1685,8 +1761,8 @@ button {
 .plab__chartlabel {
   margin-bottom: 5px;
   font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.11em;
+  font-size: 10px;
+  letter-spacing: 0.09em;
   color: var(--dim);
 }
 .plab__chart button {
@@ -1722,6 +1798,7 @@ button {
   font-family: var(--font-mono);
   font-size: 10px;
   font-style: normal;
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 .plab__chart button:hover {
@@ -1760,6 +1837,7 @@ button {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 .plab__proof dl > div {
   padding-left: 18px;
@@ -1771,8 +1849,8 @@ button {
 }
 .plab__proof dt {
   font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.08em;
+  font-size: 10px;
+  letter-spacing: 0.06em;
   color: var(--dim);
 }
 .plab__proof dd {
@@ -1870,13 +1948,14 @@ button {
 }
 .worldcard__meta {
   flex: none;
-  max-width: 170px;
+  max-width: 250px;
   padding-top: 5px;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 8.5px;
-  line-height: 1.7;
+  font-size: 10px;
+  line-height: 1.6;
   text-align: right;
+  text-wrap: pretty;
 }
 .worldcard--narrow .worldcard__cap {
   flex-direction: column;
@@ -2040,15 +2119,15 @@ button {
 }
 .routes__spec {
   position: absolute;
+  top: 19px;
   right: 19px;
-  bottom: 18px;
   z-index: 2;
   padding: 5px 8px;
-  background: rgba(11, 10, 8, 0.82);
+  background: rgba(11, 10, 8, 0.84);
   color: var(--bone-2);
   font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
+  font-size: 10px;
+  letter-spacing: 0.08em;
 }
 .routes__callout {
   padding: 22px 24px 24px;
@@ -2080,6 +2159,7 @@ button {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 .routes__callout dl > div {
   padding-left: 14px;
@@ -2091,8 +2171,8 @@ button {
 }
 .routes__callout dt {
   font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.1em;
+  font-size: 10px;
+  letter-spacing: 0.08em;
   color: var(--dim);
 }
 .routes__callout dd {
@@ -2109,8 +2189,8 @@ button {
   justify-content: space-between;
   padding: 10px 4px;
   font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.14em;
+  font-size: 10px;
+  letter-spacing: 0.12em;
   color: var(--dim);
 }
 .routes__row {
@@ -2395,11 +2475,42 @@ button {
   background: #0f0d0b;
   animation: panelin 0.35s var(--ease);
 }
+.start__panelhead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
 .start__tabnote {
-  margin: 0 0 18px;
+  margin: 0;
   color: var(--bone-2);
   font-size: 13.5px;
   line-height: 1.65;
+}
+.start__copyall {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 6px 10px;
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--bone-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background 0.2s;
+}
+.start__copyall:hover {
+  border-color: var(--ember);
+  color: var(--ember);
+  background: rgba(255, 91, 34, 0.08);
 }
 .start__cmds {
   display: flex;
@@ -2474,7 +2585,7 @@ button {
 }
 .foot__ver {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.12em;
   color: var(--dim);
 }
@@ -2701,9 +2812,20 @@ button {
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;
   }
+  .spec__listwrap::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 1px;
+    width: 36px;
+    background: linear-gradient(90deg, rgba(13, 12, 10, 0), rgba(13, 12, 10, 0.96));
+    pointer-events: none;
+  }
   .spec__list {
     display: flex;
     overflow-x: auto;
+    padding-right: 28px;
     border-bottom: 1px solid var(--line);
     scrollbar-width: none;
   }
@@ -2811,12 +2933,14 @@ button {
     font-size: clamp(3rem, 15vw, 4.6rem);
   }
   .hero__eyebrow {
-    font-size: 9px;
-    letter-spacing: 0.12em;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
   }
   .fstage__bar {
     padding: 0 10px;
-    font-size: 8.5px;
+    font-size: 9.5px;
   }
   .fstage__sheet {
     margin-left: 9px;
@@ -2842,12 +2966,19 @@ button {
     justify-content: space-between;
     gap: 8px;
   }
+  .fstage__palettewrap {
+    align-items: stretch;
+  }
   .fstage__palette {
     width: 100%;
   }
-  .fstage__palette i {
+  .fstage__palette button {
     flex: 1;
-    height: 8px;
+    width: auto;
+    height: 12px;
+  }
+  .fstage__swatch-toast {
+    text-align: right;
   }
   .sechead__title {
     font-size: clamp(2.2rem, 10.6vw, 3.2rem);
@@ -2865,6 +2996,9 @@ button {
   .spec__stats > div:nth-child(n + 3) {
     border-top: 1px solid var(--line);
   }
+  .pixeltable {
+    aspect-ratio: 4 / 3;
+  }
   .pixeltable__meta {
     display: none;
   }
@@ -2880,8 +3014,8 @@ button {
     font-size: 12.5px;
   }
   .bench__recipes button small {
-    font-size: 7.5px;
-    letter-spacing: 0.02em;
+    font-size: 9px;
+    letter-spacing: 0.01em;
   }
   .bench__steps {
     grid-template-columns: minmax(0, 1fr);
@@ -2925,13 +3059,17 @@ button {
     padding-left: 0;
     border-left: 0;
   }
+  .worldcard__cap,
   .worldcard--narrow .worldcard__cap {
     flex-direction: column;
-    gap: 9px;
+    gap: 8px;
   }
+  .worldcard__meta,
   .worldcard--narrow .worldcard__meta {
     max-width: none;
+    padding-top: 0;
     text-align: left;
+    font-size: 9.5px;
   }
   .styles__tabs {
     gap: 8px;
@@ -2954,12 +3092,15 @@ button {
     padding: 14px 10px;
   }
   .routes__badge {
-    font-size: 8px;
+    font-size: 9px;
   }
   .routes__foot {
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
+  }
+  .start__promptbar > span {
+    max-width: none;
   }
   .start__tabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2972,6 +3113,10 @@ button {
   }
   .start__panel {
     padding: 18px 14px;
+  }
+  .start__panelhead {
+    flex-wrap: wrap;
+    gap: 10px;
   }
   .start__cmds li {
     grid-template-columns: 22px minmax(0, 1fr);
@@ -3042,29 +3187,5 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-/* mobile refinements */
-@media (max-width: 680px) {
-  .worldcard__cap {
-    flex-direction: column;
-    gap: 8px;
-  }
-  .worldcard__meta {
-    max-width: none;
-    padding-top: 0;
-    text-align: left;
-    font-size: 9.5px;
-  }
-  .pixeltable {
-    aspect-ratio: 4 / 3;
-  }
-  .hero__eyebrow {
-    flex-wrap: wrap;
-    row-gap: 6px;
-  }
-  .start__promptbar > span {
-    max-width: none;
   }
 }

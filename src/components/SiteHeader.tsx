@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "../lib/router";
+import { prefetchDocs } from "../App";
+import { REPO_URL, EDITION, SITE_LICENSE, SITE_STARS, SITE_YEAR } from "../data/meta";
+import { Link, useRoute } from "../lib/router";
 import { Brand } from "./ui/Logo";
 import { CloseIcon, GitHubIcon, MenuIcon } from "./ui/Icons";
 
@@ -12,9 +14,9 @@ const NAV = [
   { id: "install", label: "开炉", no: "06" },
 ];
 
-const REPO_URL = "https://github.com/0x0funky/agent-sprite-forge";
-
 export function SiteHeader() {
+  const route = useRoute();
+  const isHome = route.path === "/";
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState("");
   const [open, setOpen] = useState(false);
@@ -27,6 +29,10 @@ export function SiteHeader() {
     const measure = () => {
       raf = 0;
       setScrolled(window.scrollY > 12);
+      if (!isHome) {
+        setActiveId("");
+        return;
+      }
       const marker = Math.min(180, window.innerHeight * 0.32);
       let current = "";
       for (const item of NAV) {
@@ -46,7 +52,7 @@ export function SiteHeader() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [isHome]);
 
   useEffect(() => {
     if (!open) return;
@@ -97,14 +103,14 @@ export function SiteHeader() {
 
           <nav className="sitehead__nav" aria-label="页内章节">
             {NAV.map((item) => (
-              <a
+              <Link
                 key={item.id}
-                href={`#${item.id}`}
-                className={activeId === item.id ? "is-active" : ""}
-                aria-current={activeId === item.id ? "location" : undefined}
+                to={`/#${item.id}`}
+                className={isHome && activeId === item.id ? "is-active" : ""}
+                aria-current={isHome && activeId === item.id ? "location" : undefined}
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -117,9 +123,14 @@ export function SiteHeader() {
               aria-label="在 GitHub 查看 Agent Sprite Forge"
             >
               <GitHubIcon size={15} />
-              <span>12.3k</span>
+              <span>{SITE_STARS}</span>
             </a>
-            <Link to="/docs" className="head-docs">
+            <Link
+              to="/docs"
+              className="head-docs"
+              onMouseEnter={prefetchDocs}
+              onFocus={prefetchDocs}
+            >
               读手册
             </Link>
             <button
@@ -160,21 +171,29 @@ export function SiteHeader() {
           </div>
           <nav className="mobmenu__nav" aria-label="移动端章节">
             {NAV.map((item) => (
-              <a key={item.id} href={`#${item.id}`} onClick={close}>
+              <Link key={item.id} to={`/#${item.id}`} onClick={close}>
                 <span>{item.no}</span>
                 <strong>{item.label}</strong>
-              </a>
+              </Link>
             ))}
           </nav>
           <div className="mobmenu__foot">
-            <Link to="/docs" className="btn btn--ember" onClick={close}>
+            <Link
+              to="/docs"
+              className="btn btn--ember"
+              onClick={close}
+              onMouseEnter={prefetchDocs}
+              onFocus={prefetchDocs}
+            >
               打开手册
             </Link>
             <a className="btn btn--ghost" href={REPO_URL} target="_blank" rel="noreferrer">
               <GitHubIcon size={16} />
-              GitHub · 12.3k
+              GitHub · {SITE_STARS}
             </a>
-            <p>MIT 开源 · v1.1.3 · 2026</p>
+            <p>
+              {SITE_LICENSE} 开源 · {EDITION} · {SITE_YEAR}
+            </p>
           </div>
         </div>
       ) : null}

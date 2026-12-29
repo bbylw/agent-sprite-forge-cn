@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { prefetchDocs } from "../../App";
 import { aiRoutes } from "../../data/site";
+import { handleRovingKeyDown } from "../../lib/a11y";
 import { Link } from "../../lib/router";
 import { ForgeMedia } from "./ForgeMedia";
 import { SectionHead } from "./SectionHead";
@@ -9,6 +11,8 @@ const FIGHTERS = {
   src: "ai/fighters.mp4",
   poster: "ai/fighters-poster.webp",
 };
+
+const ROUTE_IDS = aiRoutes.map((item) => `route-radio-${item.id}`);
 
 export function AiRoutes() {
   const [activeId, setActiveId] = useState("trio");
@@ -69,16 +73,28 @@ export function AiRoutes() {
               <span>实测产出</span>
             </div>
             <div role="radiogroup" aria-label="选择你的 AI 组合">
-              {aiRoutes.map((item) => {
+              {aiRoutes.map((item, index) => {
                 const selected = item.id === active.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
                     role="radio"
+                    id={`route-radio-${item.id}`}
                     aria-checked={selected}
+                    tabIndex={selected ? 0 : -1}
                     className={`routes__row ${selected ? "is-active" : ""}`}
                     onClick={() => setActiveId(item.id)}
+                    onKeyDown={(event) =>
+                      handleRovingKeyDown(
+                        event,
+                        index,
+                        aiRoutes.length,
+                        (next) => setActiveId(aiRoutes[next].id),
+                        ROUTE_IDS,
+                        "both",
+                      )
+                    }
                   >
                     <span className="routes__badge">{item.badge}</span>
                     <span className="routes__rowmain">
@@ -98,7 +114,12 @@ export function AiRoutes() {
               </p>
               <div className="routes__foot">
                 <span>不需要 API key，可用本机已登录 CLI 的订阅额度。</span>
-                <Link to="/docs/which-ai" className="textlink">
+                <Link
+                  to="/docs/which-ai"
+                  className="textlink"
+                  onMouseEnter={prefetchDocs}
+                  onFocus={prefetchDocs}
+                >
                   查看完整对比
                 </Link>
               </div>

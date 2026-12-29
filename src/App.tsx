@@ -1,7 +1,14 @@
+import { Suspense, lazy } from "react";
 import { useRoute, useScrollManager } from "./lib/router";
 import { LandingPage } from "./pages/LandingPage";
-import { DocsPage } from "./pages/DocsPage";
 import { NotFound } from "./pages/NotFound";
+
+const loadDocsPage = () => import("./pages/DocsPage");
+const DocsPage = lazy(loadDocsPage);
+
+export function prefetchDocs() {
+  void loadDocsPage();
+}
 
 export default function App() {
   const route = useRoute();
@@ -10,7 +17,17 @@ export default function App() {
   let page = <LandingPage />;
 
   if (route.path === "/docs") {
-    page = <DocsPage slug="" />;
+    page = (
+      <Suspense
+        fallback={
+          <div className="page-loading" aria-busy="true">
+            加载中…
+          </div>
+        }
+      >
+        <DocsPage slug="" />
+      </Suspense>
+    );
   } else if (route.path.startsWith("/docs/")) {
     let slug = route.path.slice("/docs/".length);
     if (slug.endsWith("/")) slug = slug.slice(0, -1);
@@ -19,7 +36,20 @@ export default function App() {
     } catch {
       /* keep raw slug for malformed input */
     }
-    page = slug && !slug.includes("/") ? <DocsPage slug={slug} /> : <NotFound />;
+    page =
+      slug && !slug.includes("/") ? (
+        <Suspense
+          fallback={
+            <div className="page-loading" aria-busy="true">
+              加载中…
+            </div>
+          }
+        >
+          <DocsPage slug={slug} />
+        </Suspense>
+      ) : (
+        <NotFound />
+      );
   } else if (route.path !== "/") {
     page = <NotFound />;
   }

@@ -1,8 +1,8 @@
 import { manual } from "./manual";
+import { EDITION, SYNCED } from "./meta";
 import type { Block, DocGroupSeed, DocSeed } from "./types";
 
-export const EDITION = "v1.1.3";
-export const SYNCED = "2026-12-29";
+export { EDITION, SYNCED };
 
 export type DocEntry = DocSeed & {
   group: string;
@@ -100,7 +100,13 @@ function blockToText(block: Block): string {
     case "list":
       return block.items.map(stripInline).join(" ");
     case "table":
-      return [block.head.join(" "), ...block.rows.map((row) => row.join(" "))].join(" ");
+      return [
+        block.head.map(stripInline).join(" "),
+        ...block.rows.map((row) => row.map(stripInline).join(" ")),
+        stripInline(block.caption ?? ""),
+      ]
+        .filter(Boolean)
+        .join(" ");
     case "code":
       return `${block.title ?? ""} ${block.code}`;
     case "note":
@@ -110,7 +116,7 @@ function blockToText(block: Block): string {
     case "steps":
       return block.items.map((item) => `${item.title} ${stripInline(item.text)}`).join(" ");
     case "stats":
-      return block.items.map(([k, v]) => `${k} ${v}`).join(" ");
+      return block.items.map(([k, v]) => `${stripInline(k)} ${stripInline(v)}`).join(" ");
     case "cards":
       return block.items.map((item) => `${item.title} ${stripInline(item.text)}`).join(" ");
     case "quote":
@@ -140,21 +146,39 @@ const searchIndex: SearchIndexItem[] = allDocs.map((doc) => {
 export type SearchHit = {
   doc: DocEntry;
   snippet: string;
+  terms: string[];
 };
 
+function sliceSafe(text: string, start: number, end: number): string {
+  let s = start;
+  let e = end;
+  if (s > 0) {
+    const code = text.charCodeAt(s);
+    if (code >= 0xdc00 && code <= 0xdfff) s -= 1;
+  }
+  if (e < text.length) {
+    const code = text.charCodeAt(e - 1);
+    if (code >= 0xd800 && code <= 0xdbff) e += 1;
+  }
+  return text.slice(s, e);
+}
+
 function makeSnippet(full: string, index: number): string {
-  if (index < 0) return full.slice(0, 96) + (full.length > 96 ? "…" : "");
+  if (index < 0) {
+    const head = sliceSafe(full, 0, 96);
+    return head + (full.length > 96 ? "…" : "");
+  }
   const start = Math.max(0, index - 28);
   const end = Math.min(full.length, start + 92);
   const prefix = start > 0 ? "…" : "";
   const suffix = end < full.length ? "…" : "";
-  return `${prefix}${full.slice(start, end).trim()}${suffix}`;
+  return `${prefix}${sliceSafe(full, start, end).trim()}${suffix}`;
 }
 
 export function searchDocs(query: string, limit = 10): SearchHit[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
-  const terms = q.split(/\s+/).filter(Boolean);
+  const terms = [...new Set(q.split(/\s+/).filter(Boolean))];
   const scored: { doc: DocEntry; score: number; snippet: string }[] = [];
 
   for (const item of searchIndex) {
@@ -170,7 +194,8 @@ export function searchDocs(query: string, limit = 10): SearchHit[] {
       if (titleHit) score += 8;
       if (bodyHit) {
         score += 2;
-        if (firstIndex < 0) firstIndex = item.body.indexOf(term);
+        const idx = item.body.indexOf(term);
+        if (idx >= 0 && (firstIndex < 0 || idx < firstIndex)) firstIndex = idx;
       }
     }
     if (score <= 0) continue;
@@ -184,7 +209,7 @@ export function searchDocs(query: string, limit = 10): SearchHit[] {
   return scored
     .sort((a, b) => b.score - a.score || a.doc.order - b.doc.order)
     .slice(0, limit)
-    .map(({ doc, snippet }) => ({ doc, snippet }));
+    .map(({ doc, snippet }) => ({ doc, snippet, terms }));
 }
 
 export const totalMinutes = allDocs.reduce((sum, doc) => sum + doc.minutes, 0);

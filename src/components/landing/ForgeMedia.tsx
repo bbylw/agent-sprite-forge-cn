@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useInView, useReducedMotion } from "../../lib/hooks";
 import { media } from "../../lib/media";
 import type { MediaAsset } from "../../data/site";
@@ -9,11 +9,12 @@ type ForgeMediaProps = {
   className?: string;
   fit?: "cover" | "contain";
   priority?: boolean;
+  paused?: boolean;
 };
 
 /**
- * Image or silent looping video. Videos only play while visible and on-screen;
- * they pause off-screen, in background tabs, and for prefers-reduced-motion.
+ * Image or silent looping video. Videos lazily attach their src near the viewport
+ * and only play while visible, on-screen, unpaused, and without reduced-motion.
  */
 export function ForgeMedia({
   asset,
@@ -21,15 +22,26 @@ export function ForgeMedia({
   className = "",
   fit = "cover",
   priority = false,
+  paused = false,
 }: ForgeMediaProps) {
   const reduced = useReducedMotion();
-  const { ref, inView } = useInView<HTMLDivElement>({ threshold: 0.1 });
+  const { ref: playRef, inView } = useInView<HTMLDivElement>("0px", 0.08);
+  const { ref: nearRef, entered: nearEntered } = useInView<HTMLDivElement>("260px 0px", 0.01);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const shouldLoad = priority || nearEntered;
+
+  const setRefs = useCallback(
+    (node: HTMLDivElement | null) => {
+      playRef.current = node;
+      nearRef.current = node;
+    },
+    [playRef, nearRef],
+  );
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video || asset.kind !== "video") return;
-    if (reduced) {
+    if (!shouldLoad || reduced || paused) {
       video.pause();
       return;
     }
@@ -45,22 +57,22 @@ export function ForgeMedia({
     sync();
     document.addEventListener("visibilitychange", sync);
     return () => document.removeEventListener("visibilitychange", sync);
-  }, [inView, reduced, asset.kind, asset.src]);
+  }, [inView, reduced, paused, shouldLoad, asset.kind, asset.src]);
 
   if (asset.kind === "video") {
     return (
-      <div ref={ref} className={`fmedia ${className}`.trim()}>
+      <div ref={setRefs} className={`fmedia ${className}`.trim()}>
         <video
           key={asset.src}
           ref={videoRef}
           className="fmedia__el"
           style={{ objectFit: fit }}
-          src={media(asset.src)}
+          src={shouldLoad ? media(asset.src) : undefined}
           poster={asset.poster ? media(asset.poster) : undefined}
           muted
           loop
           playsInline
-          preload="metadata"
+          preload={priority ? "metadata" : "none"}
           aria-label={alt}
           tabIndex={-1}
         />
@@ -69,13 +81,14 @@ export function ForgeMedia({
   }
 
   return (
-    <div ref={ref} className={`fmedia ${className}`.trim()}>
+    <div ref={setRefs} className={`fmedia ${className}`.trim()}>
       <img
         className="fmedia__el"
         style={{ objectFit: fit }}
         src={media(asset.src)}
         alt={alt}
         loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : undefined}
         decoding="async"
         draggable={false}
       />

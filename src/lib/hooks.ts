@@ -15,9 +15,9 @@ export function useReducedMotion() {
 }
 
 /** Fires once when the element enters the viewport; keeps observing visibility afterwards. */
-export function useInView<T extends Element>(options?: IntersectionObserverInit) {
+export function useInView<T extends Element>(rootMargin = "0px 0px -8% 0px", threshold = 0.08) {
   const ref = useRef<T | null>(null);
-  const [inView, setInView] = useState(true);
+  const [inView, setInView] = useState(false);
   const [entered, setEntered] = useState(false);
 
   useEffect(() => {
@@ -25,6 +25,7 @@ export function useInView<T extends Element>(options?: IntersectionObserverInit)
     if (!node) return;
 
     if (typeof IntersectionObserver === "undefined") {
+      setInView(true);
       setEntered(true);
       return;
     }
@@ -36,11 +37,11 @@ export function useInView<T extends Element>(options?: IntersectionObserverInit)
         setInView(entry.isIntersecting);
         if (entry.isIntersecting) setEntered(true);
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08, ...options },
+      { rootMargin, threshold },
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [options]);
+  }, [rootMargin, threshold]);
 
   return { ref: ref as RefObject<T | null>, inView, entered };
 }

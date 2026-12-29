@@ -100,6 +100,7 @@ export const worldDocs: DocSeed[] = [
       {
         t: "figure",
         src: "world/front-painting.webp",
+        ratio: "frame",
         alt: "灯笼店的正面画，光线均匀，画在洋红底上。",
         caption:
           "第一步：同一个模型画三张完全对得上的图——均匀光的正面、灰度深度图、只留发光处的光图。",
@@ -131,6 +132,7 @@ export const worldDocs: DocSeed[] = [
       {
         t: "figure",
         src: "world/front-in-game.webp",
+        ratio: "frame",
         alt: "游戏里夜晚的灯笼店：灯笼发光，照在湿木板上，雨丝落下。",
         caption: "第二步：在游戏里，灯笼在昏暗的店面前发光、照亮湿木板；前景、中景与光分层运动。",
       },
@@ -251,11 +253,12 @@ python "<generate2dmap>/scripts/map_nav.py" check island-pack/map_bundle.json`,
       { t: "h", text: "第一个问题：你的世界长什么样" },
       {
         t: "p",
-        text: "指南里没有可照抄的调色板和固定句子，只有需要你回答的问题；工具起点是普通白天与白光。所以 agent 的第一件事，是挑你世界里的一个小地方， 用三四种差别很大的画法各画一张：广告颜料、三色木刻版画、上色木头玩具、毛线刺绣……你挑中一种，再把它定成整张地图的语言。",
+        text: "指南里没有可照抄的调色板和固定句子，只有需要你回答的问题；工具起点是普通白天与白光。所以 agent 的第一件事，是挑你世界里的一个小地方，用三四种差别很大的画法各画一张：广告颜料、三色木刻版画、上色木头玩具、毛线刺绣……你挑中一种，再把它定成整张地图的语言。",
       },
       {
         t: "figure",
         src: "world/manner-linocut.webp",
+        ratio: "frame",
         alt: "雪中港口用三色木刻版画表现：黑色接缝、刻痕、留白当雪、一件橙色外套。",
         caption:
           "同一座雪中码头的一种画法：三色木刻版画。另外三种画法分别是广告颜料、木头玩具与毛线刺绣。",

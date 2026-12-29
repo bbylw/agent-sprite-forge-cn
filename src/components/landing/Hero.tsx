@@ -1,5 +1,7 @@
-import { Link } from "../../lib/router";
+import { prefetchDocs } from "../../App";
+import { EDITION } from "../../data/meta";
 import { heroInstall } from "../../data/site";
+import { Link } from "../../lib/router";
 import { CopyCommand } from "../CopyCommand";
 import { ForgeStage } from "./ForgeStage";
 
@@ -22,7 +24,7 @@ export function Hero() {
           <p className="hero__eyebrow">
             <i aria-hidden="true" />
             AGENT SKILLS FOR 2D GAME ART
-            <span>v1.1.3</span>
+            <span>{EDITION}</span>
           </p>
 
           <h1 className="hero__title" id="hero-title">
@@ -39,7 +41,12 @@ export function Hero() {
           </p>
 
           <div className="hero__actions">
-            <Link to="/docs" className="btn btn--ember">
+            <Link
+              to="/docs"
+              className="btn btn--ember"
+              onMouseEnter={prefetchDocs}
+              onFocus={prefetchDocs}
+            >
               读手册
             </Link>
             <a href="#worlds" className="btn btn--ghost">
@@ -55,11 +62,6 @@ export function Hero() {
         </div>
 
         <div className="hero__stage">
-          <div className="hero__stage-coords" aria-hidden="true">
-            <span>X 000</span>
-            <span>Y 000</span>
-            <span>FRAME 01</span>
-          </div>
           <ForgeStage />
         </div>
       </div>
