@@ -47,6 +47,17 @@
   --d-shadow: rgba(70, 48, 22, 0.18);
   color-scheme: light;
 }
+.docs-root[data-docs-theme="paper"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-image: var(--grain-svg);
+  background-size: 200px 200px;
+  opacity: 0.036;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
 
 .docs-root *,
 .docs-root *::before,
@@ -687,6 +698,7 @@
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.1em;
+  clip-path: var(--px-cut);
 }
 .dh-plate__foot {
   display: flex;

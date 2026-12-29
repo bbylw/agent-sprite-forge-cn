@@ -13,10 +13,17 @@ const FIGHTERS = {
 };
 
 const ROUTE_IDS = aiRoutes.map((item) => `route-radio-${item.id}`);
+const QUAD_ORDER = ["tl", "tr", "bl", "br"] as const;
 
 export function AiRoutes() {
   const [activeId, setActiveId] = useState("trio");
   const active = aiRoutes.find((item) => item.id === activeId) ?? aiRoutes[3];
+  const quadRoutes = QUAD_ORDER.map((quad) => aiRoutes.find((item) => item.quadrant === quad));
+  const roles: [string, string, string][] = [
+    ["01", "指挥", active.roles.director],
+    ["02", "画师", active.roles.painter],
+    ["03", "视频", active.roles.video],
+  ];
 
   return (
     <section className="sec sec--routes" id="routes" aria-labelledby="routes-title">
@@ -42,6 +49,32 @@ export function AiRoutes() {
                 alt="四组 AI 宿主用同一道飞踢与跑步题交出的 sprite 对比"
                 className="routes__fm"
               />
+
+              <div className="routes__quads" aria-label="四格对照，点击高亮对应画面">
+                {quadRoutes.map((item) => {
+                  if (!item || !item.quadrant) return null;
+                  const isCurrent = active.id === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`routes__quad routes__quad--${item.quadrant} ${isCurrent ? "is-active" : ""}`}
+                      aria-pressed={isCurrent}
+                      aria-label={`四格对照：${item.host}，高亮对应画面`}
+                      onClick={() => setActiveId(item.id)}
+                    >
+                      <span className="routes__quad-badge">{item.badge}</span>
+                      <i className="routes__quad-tick routes__quad-tick--a" aria-hidden="true" />
+                      <i className="routes__quad-tick routes__quad-tick--b" aria-hidden="true" />
+                    </button>
+                  );
+                })}
+              </div>
+
+              {!active.quadrant ? (
+                <span className="routes__offstage">单测机器人 · 不在四格画面内</span>
+              ) : null}
+
               <span className="routes__tag">SAME PROMPT · FOUR LOADOUTS</span>
               <span className="routes__spec">51 × 90 · RUN + KICK</span>
               <i className="corner corner--tl" aria-hidden="true" />
@@ -52,10 +85,23 @@ export function AiRoutes() {
 
             <div className="routes__callout" aria-live="polite" key={active.id}>
               <div className="routes__callouthead">
-                <span className="mono-label">CURRENT PICK</span>
+                <span className="mono-label">当前组合 · CURRENT PICK</span>
                 <strong>{active.host}</strong>
               </div>
               <p>{active.detail}</p>
+              <div className="routes__roles" aria-label="三分工配装">
+                {roles.map(([no, label, value]) => {
+                  const off = value === "未启用";
+                  return (
+                    <div key={no} className={`routes__role ${off ? "is-off" : ""}`}>
+                      <span>
+                        {no} {label}
+                      </span>
+                      <strong>{value}</strong>
+                    </div>
+                  );
+                })}
+              </div>
               <dl>
                 {active.stats.map(([label, value]) => (
                   <div key={label}>

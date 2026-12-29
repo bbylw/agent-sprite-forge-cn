@@ -521,6 +521,12 @@ export type AiRoute = {
   headline: string;
   detail: string;
   stats: [string, string][];
+  quadrant?: "tl" | "tr" | "bl" | "br";
+  roles: {
+    director: string;
+    painter: string;
+    video: string;
+  };
   recommended?: boolean;
 };
 
@@ -536,6 +542,12 @@ export const aiRoutes: AiRoute[] = [
       ["耗时", "13 分钟"],
       ["路线", "图片"],
     ],
+    quadrant: "tl",
+    roles: {
+      director: "Codex",
+      painter: "Codex",
+      video: "未启用",
+    },
   },
   {
     id: "grok",
@@ -549,6 +561,12 @@ export const aiRoutes: AiRoute[] = [
       ["耗时", "22 分钟"],
       ["采用", "2 段"],
     ],
+    quadrant: "tr",
+    roles: {
+      director: "Grok",
+      painter: "未启用",
+      video: "Grok",
+    },
   },
   {
     id: "claude-codex",
@@ -562,6 +580,12 @@ export const aiRoutes: AiRoute[] = [
       ["耗时", "101 分钟"],
       ["弃用", "1 张"],
     ],
+    quadrant: "bl",
+    roles: {
+      director: "Claude Code",
+      painter: "Codex",
+      video: "未启用",
+    },
   },
   {
     id: "trio",
@@ -575,6 +599,12 @@ export const aiRoutes: AiRoute[] = [
       ["耗时", "65 分钟"],
       ["结论", "最推荐"],
     ],
+    quadrant: "br",
+    roles: {
+      director: "Claude Code",
+      painter: "Codex",
+      video: "Grok",
+    },
     recommended: true,
   },
   {
@@ -588,6 +618,11 @@ export const aiRoutes: AiRoute[] = [
       ["耗时", "23 分钟"],
       ["限制", "额度用完"],
     ],
+    roles: {
+      director: "Antigravity",
+      painter: "Antigravity",
+      video: "未启用",
+    },
   },
 ];
 

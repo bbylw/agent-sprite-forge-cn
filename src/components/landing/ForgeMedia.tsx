@@ -10,6 +10,7 @@ type ForgeMediaProps = {
   fit?: "cover" | "contain";
   priority?: boolean;
   paused?: boolean;
+  onMediaNode?: (node: HTMLImageElement | HTMLVideoElement | null) => void;
 };
 
 /**
@@ -23,6 +24,7 @@ export function ForgeMedia({
   fit = "cover",
   priority = false,
   paused = false,
+  onMediaNode,
 }: ForgeMediaProps) {
   const reduced = useReducedMotion();
   const { ref: playRef, inView } = useInView<HTMLDivElement>("0px", 0.08);
@@ -36,6 +38,21 @@ export function ForgeMedia({
       nearRef.current = node;
     },
     [playRef, nearRef],
+  );
+
+  const setVideoRef = useCallback(
+    (node: HTMLVideoElement | null) => {
+      videoRef.current = node;
+      onMediaNode?.(node);
+    },
+    [onMediaNode],
+  );
+
+  const setImgRef = useCallback(
+    (node: HTMLImageElement | null) => {
+      onMediaNode?.(node);
+    },
+    [onMediaNode],
   );
 
   useEffect(() => {
@@ -64,7 +81,7 @@ export function ForgeMedia({
       <div ref={setRefs} className={`fmedia ${className}`.trim()}>
         <video
           key={asset.src}
-          ref={videoRef}
+          ref={setVideoRef}
           className="fmedia__el"
           style={{ objectFit: fit }}
           src={shouldLoad ? media(asset.src) : undefined}
@@ -83,6 +100,7 @@ export function ForgeMedia({
   return (
     <div ref={setRefs} className={`fmedia ${className}`.trim()}>
       <img
+        ref={setImgRef}
         className="fmedia__el"
         style={{ objectFit: fit }}
         src={media(asset.src)}

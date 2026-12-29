@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { specimens, specimensIntro } from "../../data/site";
 import { handleRovingKeyDown } from "../../lib/a11y";
-import { media } from "../../lib/media";
 import { ForgeMedia } from "./ForgeMedia";
+import { PixelMasterBench } from "./PixelMasterBench";
 import { SectionHead } from "./SectionHead";
 
 const TAB_IDS = specimens.map((entry) => `spec-tab-${entry.id}`);
@@ -96,33 +96,7 @@ export function Specimens() {
             </div>
 
             {item.special === "pixel-master" ? (
-              <div
-                className="pixeltable"
-                role="img"
-                aria-label="Kael 母图，33×55 像素的 1× 真像素角色"
-              >
-                <div className="pixeltable__meta pixeltable__meta--left">
-                  <span>33 × 55</span>
-                  <span>48 COLORS</span>
-                  <span>ALPHA 0 / 255</span>
-                </div>
-                <div className="pixeltable__sprite">
-                  <img
-                    src={media(item.media.src)}
-                    alt=""
-                    width={33}
-                    height={55}
-                    draggable={false}
-                  />
-                  <i className="pixeltable__grid" aria-hidden="true" />
-                </div>
-                <div className="pixeltable__meta pixeltable__meta--right">
-                  <span>8× ZOOM</span>
-                  <span>NO SOFT PIXELS</span>
-                  <span>2.5 KB PNG</span>
-                </div>
-                <span className="pixeltable__stamp">1× MASTER</span>
-              </div>
+              <PixelMasterBench src={item.media.src} />
             ) : (
               <div className={`spec__stage ${item.id === "set" ? "spec__stage--light" : ""}`}>
                 <ForgeMedia
