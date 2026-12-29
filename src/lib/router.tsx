@@ -13,7 +13,7 @@ export const BASE_PATH = RAW_BASE.replace(/\/$/, "");
 export const SITE_URL =
   typeof window !== "undefined"
     ? `${window.location.origin}${BASE_PATH}`
-    : "https://bbylw.github.io/agent-sprite-forge-cn";
+    : "https://w404.nyc.mn/agent-sprite-forge-cn";
 
 export type Route = {
   path: string;
