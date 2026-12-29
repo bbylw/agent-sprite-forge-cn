@@ -11,9 +11,7 @@ const ENV = (import.meta as unknown as { env?: Record<string, string | undefined
 const RAW_BASE = ENV?.BASE_URL || "/";
 export const BASE_PATH = RAW_BASE.replace(/\/$/, "");
 export const SITE_URL =
-  typeof window !== "undefined"
-    ? `${window.location.origin}${BASE_PATH}`
-    : "https://w404.nyc.mn/agent-sprite-forge-cn";
+  typeof window !== "undefined" ? `${window.location.origin}${BASE_PATH}` : "https://asf.ndjp.net";
 
 export type Route = {
   path: string;
